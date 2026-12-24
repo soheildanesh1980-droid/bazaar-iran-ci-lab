@@ -37,3 +37,18 @@ node --test tests/node-smoke.test.js
 ```
 
 All listings in `tests/fixtures/` are synthetic. The examples do not use a real API, database, network service, private repository, or application credentials. The chunking example simulates incremental text chunks; it is not live LLM token streaming or HTTP/SSE streaming. A successful lab run does not certify private Bazaar Iran code or Mission 324.
+
+
+## Stage 3 — independent HTTP/SSE browser experiment
+
+The lab includes a dependency-isolated Node.js HTTP server that emits synthetic Persian SSE events over separate time intervals, plus an HTML sample that consumes the response body incrementally and updates the DOM. A Playwright/Chromium test checks that the first text delta is visible before the completion event, then verifies the final text, completion state, HTTP event-stream content type, and absence of browser page errors.
+
+Run locally after installing the pinned browser-test dependency and Chromium:
+
+```bash
+npm install --global --no-audit --no-fund playwright@1.66.1
+playwright install chromium
+NODE_PATH="$(npm root -g)" node --test tests/e2e/sse-browser.test.cjs
+```
+
+All streamed text is synthetic. The test does not use or imitate private Bazaar Iran source code, does not call Qwen or an external model/API, and does not prove the private application's browser integration or real-Qwen streaming. It validates only a generic HTTP/SSE-to-DOM streaming pattern. See [LAB_STATUS.md](LAB_STATUS.md) for the recorded public CI run.
