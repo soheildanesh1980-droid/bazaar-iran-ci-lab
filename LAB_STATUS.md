@@ -60,3 +60,12 @@ This repository is an isolated public smoke-test laboratory. It validates only s
 
 ## Next step
 Use this public lab only for explicitly owner-approved, non-confidential, standalone tests. Before importing any project-specific test or code, review and approve its contents for public release. Keep the private repository as the source of truth.
+
+
+## Final post-documentation verification
+- Final pre-verification HEAD: `382c400ef3dfd6973b579fa9365c84fe7bb48b0d`.
+- GitHub Actions run on that exact SHA: `51642528588` — completed successfully.
+- Run URL: https://github.com/soheildanesh1980-droid/bazaar-iran-ci-lab/actions/runs/51642528588
+- Job `Python and Node.js smoke tests`: success; all setup and test steps completed successfully.
+- Logs confirm Python 3.13.18, 3 Python tests, Node.js 24.24.0, 3 Node tests, zero test failures, standard `ubuntu-26.04` runner image, checkout credentials persistence disabled, and Node package-manager caching disabled.
+- The run produced zero artifacts.
