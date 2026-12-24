@@ -69,3 +69,35 @@ Use this public lab only for explicitly owner-approved, non-confidential, standa
 - Job `Python and Node.js smoke tests`: success; all setup and test steps completed successfully.
 - Logs confirm Python 3.13.18, 3 Python tests, Node.js 24.24.0, 3 Node tests, zero test failures, standard `ubuntu-26.04` runner image, checkout credentials persistence disabled, and Node package-manager caching disabled.
 - The run produced zero artifacts.
+
+ 
+## Stage 2 — independent synthetic functional test harness
+
+**Status: PASS — GitHub Actions completed successfully on the implementation commit.**
+
+- Implementation SHA tested: `7808507b4579ac1b4375ed3a83a42f7d8c60442e`.
+- Workflow run: `51643342635`.
+- Run URL: https://github.com/soheildanesh1980-droid/bazaar-iran-ci-lab/actions/runs/51643342635
+- Runner: standard `ubuntu-latest`; Python `3.13.18`; Node.js `24.24.0`.
+- Python: **11 tests passed**, 0 failures.
+- Node.js: **5 tests passed**, 0 failures, 0 skipped.
+- Total: **16 tests passed**, 0 failures.
+- The Python suite checks Persian text normalization, intent detection, multi-turn context retention, city/price/bedroom/purpose filtering, synthetic fixture/API validation, invalid JSON and invalid API shape handling, safe error responses, and lossless text chunking.
+- The Node suite checks runtime and standard library availability, the shared JSON contract, and real Node-to-Python subprocess interoperability using synthetic Persian conversation input and a mocked API error payload.
+- Data source: `tests/fixtures/synthetic-listings.json`; every fixture is explicitly marked synthetic.
+- No external network calls, real database, API keys, private repository access, private code, personal data, or secrets are used.
+- Streaming scope: chunk generation and reconstruction are simulated in-process. This does **not** implement or certify live model-token streaming, HTTP streaming, or SSE.
+- API scope: API behavior is simulated using local fixture data; no real API service is called.
+- The existing CI workflow was reused; no new paid service, dependency, runner type, cache, artifact, or additional permission was introduced.
+- Limitations: this validates only the generic public test harness. It does not test the private Bazaar Iran application, Mission 324, its model, integrations, or production readiness.
+
+### Stage 2 files
+- Added `tests/contracts/lab-contract.json`.
+- Added `tests/fixtures/synthetic-listings.json`.
+- Added `tests/integration/conversation_engine.py` and package marker.
+- Added `tests/test_integration.py`.
+- Extended `tests/node-smoke.test.js` with cross-runtime tests.
+- README updated with test scope and execution commands.
+
+### Next step for Mission 324
+Recreate the relevant test patterns inside the private repository's authorized environment using its own code and non-public CI. Do not copy private source, internal prompts, private fixtures, or project memory into this public lab. Any future public test must be generic, synthetic, and independently reviewed before publication.
