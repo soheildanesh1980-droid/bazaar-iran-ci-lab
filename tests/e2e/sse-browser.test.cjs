@@ -26,9 +26,16 @@ async function openScenario(scenario, timeoutMs = 1200) {
   await page.goto(baseUrl + "/?scenario=" + scenario + "&timeoutMs=" + timeoutMs);
   return { page, response: await responsePromise, pageErrors, consoleErrors };
 }
-function assertNoBrowserErrors(result) {
+function assertNoBrowserErrors(result, expectedConsoleErrors = []) {
   assert.deepEqual(result.pageErrors, []);
-  assert.deepEqual(result.consoleErrors, []);
+  assert.equal(
+    result.consoleErrors.length,
+    expectedConsoleErrors.length,
+    "only explicitly expected browser network errors may appear"
+  );
+  for (let index = 0; index < expectedConsoleErrors.length; index += 1) {
+    assert.match(result.consoleErrors[index], expectedConsoleErrors[index]);
+  }
 }
 test("multiple SSE deltas render before completion, preserve order and ignore duplicate sequence", async () => {
   const result = await openScenario("basic"), page = result.page;
@@ -61,7 +68,7 @@ test("HTTP 503 is surfaced without marking the response complete", async () => {
   await page.waitForFunction(() => document.querySelector("#stream-state").dataset.state === "error");
   assert.equal(await page.locator("#stream-state").getAttribute("data-error-code"), "HTTP_503");
   assert.equal(await page.locator("#assistant-message").getAttribute("data-complete"), "false");
-  assertNoBrowserErrors(result); await page.close();
+assertNoBrowserErrors(result, [/Failed to load resource: the server responded with a status of 503/]); await page.close();
 });
 test("stalled response is aborted and reported as timeout", async () => {
   const result = await openScenario("timeout", 250), page = result.page;
@@ -75,7 +82,7 @@ test("abrupt disconnect cannot be accepted as a completed answer", async () => {
   await page.waitForFunction(() => document.querySelector("#stream-state").dataset.state === "error");
   assert.equal(await page.locator("#stream-state").getAttribute("data-error-code"), "CONNECTION_LOST");
   assert.equal(await page.locator("#assistant-message").getAttribute("data-complete"), "false");
-  assertNoBrowserErrors(result); await page.close();
+assertNoBrowserErrors(result, [/Failed to load resource: net::ERR_INCOMPLETE_CHUNKED_ENCODING/]); await page.close();
 });
 test("truncated final SSE frame is rejected and partial JSON is not displayed", async () => {
   const result = await openScenario("truncated"), page = result.page;
