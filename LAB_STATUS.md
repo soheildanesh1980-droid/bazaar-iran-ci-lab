@@ -121,3 +121,15 @@ Recreate the relevant test patterns inside the private repository's authorized e
 - Interpretation: this verifies a generic incremental HTTP/SSE-to-DOM browser pattern in the public lab. It does **not** verify the private application's frontend/backend integration, real Qwen inference, or Mission 324 Browser E2E.
 - Private Mission 324 real-Qwen Browser E2E and private Build/CI remain **NOT_RUN / NOT_VERIFIED**. The private Actions freeze through 2026-12-31 remains in force for the private repository; the public-lab run does not override it.
 - Public PR #1 remains **OPEN / DRAFT / UNMERGED**. Public `main` and private repository were not modified by the test-code experiment.
+
+
+## Stage 4 — Extended HTTP/SSE and Browser Failure Coverage (2026-12-24)
+
+- Tested implementation SHA: `f2b8bcf252bdcc39ec154356692235bbb56cfe98`.
+- PR-triggered run: [51657051553](https://github.com/soheildanesh1980-droid/bazaar-iran-ci-lab/actions/runs/51657051553) — COMPLETED / SUCCESS.
+- Push-triggered run: [51657046530](https://github.com/soheildanesh1980-droid/bazaar-iran-ci-lab/actions/runs/51657046530) — COMPLETED / SUCCESS.
+- Python: 11/11; Node.js: 9/9; Chromium: 7/7; static validation: 5 Python, 6 JavaScript, 1 HTML, 1 CSS, 1 Shell.
+- Browser scenarios cover interim DOM updates, ordered deltas, duplicate suppression, Persian UTF-8 across split bytes, HTTP 503, timeout, abrupt disconnect, truncated final frame, and sequence gaps. The two expected Chromium network diagnostics (HTTP 503 and incomplete chunked encoding on the deliberate disconnect case) are explicitly allowlisted; page errors and unexpected Console errors still fail.
+- An earlier test commit `a7148a4a61018e4e2b56bdc494a7c5445a062ccd` had two assertion failures because those expected network diagnostics were treated as unexpected Console errors. The test assertion was narrowed in the tested SHA above; the seven Browser cases then passed.
+- All fixtures and payloads are synthetic. No private repository contents, Git history, Qwen weights, secrets, or private evidence are used. This CI result is not proof of real Qwen streaming in the private product.
+- This status-only record is added after the tested SHA; it changes no code and is not itself covered by a new CI run. The two run IDs above remain tied to the exact implementation SHA shown at the top.
