@@ -2,7 +2,7 @@
 
 const http = require("node:http");
 
-const PAGE = \`<!doctype html>
+const PAGE = `<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="utf-8">
@@ -59,7 +59,7 @@ const PAGE = \`<!doctype html>
     })();
   </script>
 </body>
-</html>\`;
+</html>`;
 
 function createDemoServer() {
   return http.createServer((request, response) => {
@@ -91,7 +91,7 @@ function createDemoServer() {
 
     const send = (payload) => {
       if (!response.destroyed && !response.writableEnded) {
-        response.write("data: " + JSON.stringify(payload) + "\\n\\n");
+        response.write("data: " + JSON.stringify(payload) + "\n\n");
       }
     };
     const timers = [
