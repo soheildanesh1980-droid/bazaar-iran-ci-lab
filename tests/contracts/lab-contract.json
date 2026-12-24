@@ -1,0 +1,26 @@
+{
+  "contract_version": "1.0",
+  "description": "Public, synthetic-only conversational search lab contract",
+  "request": {
+    "messages": ["string"],
+    "mock_api_payload": "optional object or JSON string"
+  },
+  "response": {
+    "intent": "string",
+    "filters": {
+      "city": "optional string",
+      "max_price_irr": "optional integer",
+      "bedrooms": "optional integer",
+      "purpose": "optional buy|rent"
+    },
+    "items": ["synthetic listing object"],
+    "stream_chunks": ["string"],
+    "error": "null or safe error object"
+  },
+  "safety": {
+    "external_network": false,
+    "private_data": false,
+    "real_database": false,
+    "credentials": false
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "source": "synthetic-fixture",
+  "listings": [
+    {
+      "id": "SYN-APT-001",
+      "title": "آپارتمان نمونه سپهر",
+      "city": "تهران",
+      "purpose": "buy",
+      "price_irr": 4800000000,
+      "bedrooms": 2,
+      "synthetic": true
+    },
+    {
+      "id": "SYN-APT-002",
+      "title": "آپارتمان نمونه باران",
+      "city": "تهران",
+      "purpose": "buy",
+      "price_irr": 6200000000,
+      "bedrooms": 3,
+      "synthetic": true
+    },
+    {
+      "id": "SYN-APT-003",
+      "title": "خانه نمونه بهار",
+      "city": "اصفهان",
+      "purpose": "rent",
+      "price_irr": 180000000,
+      "bedrooms": 2,
+      "synthetic": true
+    }
+  ]
+}
