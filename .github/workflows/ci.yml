@@ -43,3 +43,37 @@ jobs:
         run: |
           node --version
           node --test tests/node-smoke.test.js
+
+      - name: Compile Python and check JavaScript syntax
+        run: |
+          python -m compileall -q tests
+          node --check tests/node-smoke.test.js
+          node --check tests/e2e/sse-demo-server.cjs
+          node --check tests/e2e/sse-browser.test.cjs
+
+  browser-sse:
+    name: Chromium browser test for incremental HTTP SSE
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Install pinned Playwright
+        run: npm install --global --no-audit --no-fund playwright@1.66.1
+
+      - name: Install Chromium and system dependencies
+        run: playwright install --with-deps chromium
+
+      - name: Verify incremental SSE rendering in Chromium
+        run: |
+          export NODE_PATH="$(npm root -g)"
+          node --test tests/e2e/sse-browser.test.cjs
