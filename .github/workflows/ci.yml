@@ -1,5 +1,4 @@
 name: Public CI
-
 on:
   push:
     branches:
@@ -9,10 +8,8 @@ on:
     branches:
       - main
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   smoke:
     name: Python and Node.js smoke tests
@@ -23,35 +20,27 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
       - name: Set up Python 3.13
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-
       - name: Set up Node.js 24
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: "24"
           package-manager-cache: false
-
       - name: Run Python smoke tests
         run: |
           python --version
           python -m unittest discover -s tests -v
-
-      - name: Run Node.js smoke tests
+      - name: Run Node.js and SSE parser tests
         run: |
           node --version
-          node --test tests/node-smoke.test.js
-
-      - name: Compile Python and check JavaScript syntax
+          node --test tests/node-smoke.test.js tests/e2e/sse-parser.test.cjs
+      - name: Validate Python, JavaScript, HTML, CSS and Shell sources
         run: |
-          python -m compileall -q tests
-          node --check tests/node-smoke.test.js
-          node --check tests/e2e/sse-demo-server.cjs
-          node --check tests/e2e/sse-browser.test.cjs
-
+          python tests/static_validate.py
+          bash -n tests/smoke.sh
   browser-sse:
     name: Chromium browser test for incremental HTTP SSE
     runs-on: ubuntu-latest
@@ -61,20 +50,16 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
       - name: Set up Node.js 24
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: "24"
           package-manager-cache: false
-
       - name: Install pinned Playwright
         run: npm install --global --no-audit --no-fund playwright@1.66.1
-
       - name: Install Chromium and system dependencies
         run: playwright install --with-deps chromium
-
-      - name: Verify incremental SSE rendering in Chromium
+      - name: Verify HTTP SSE browser scenarios
         run: |
           export NODE_PATH="$(npm root -g)"
           node --test tests/e2e/sse-browser.test.cjs

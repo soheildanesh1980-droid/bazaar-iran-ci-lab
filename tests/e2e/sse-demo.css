@@ -1,0 +1,11 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  background: #f7f7f7;
+  color: #202020;
+}
+body { max-width: 42rem; margin: 3rem auto; padding: 0 1rem; }
+main { padding: 1.25rem; border: 1px solid #888; border-radius: .75rem; background: #fff; }
+#assistant-message { min-height: 3rem; padding: 1rem; border: 1px solid #888; border-radius: .5rem; white-space: pre-wrap; }
+#stream-state[data-state="error"] { color: #9c2020; }
+#stream-state[data-state="complete"] { color: #176b36; }

@@ -1,65 +1,93 @@
 "use strict";
-
 const assert = require("node:assert/strict");
 const { after, before, test } = require("node:test");
 const { chromium } = require("playwright");
 const { createDemoServer } = require("./sse-demo-server.cjs");
-
-let server;
-let browser;
-let baseUrl;
-
+let server, browser, baseUrl;
 before(async () => {
   server = createDemoServer();
   await new Promise((resolve, reject) => {
     server.once("error", reject);
     server.listen(0, "127.0.0.1", resolve);
   });
-  const address = server.address();
-  baseUrl = `http://127.0.0.1:${address.port}`;
+  baseUrl = "http://127.0.0.1:" + server.address().port;
   browser = await chromium.launch({ headless: true });
 });
-
 after(async () => {
   if (browser) await browser.close();
-  if (server) {
-    await new Promise((resolve, reject) => {
-      server.close((error) => error ? reject(error) : resolve());
-    });
-  }
+  if (server) await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
 });
-
-test("HTTP SSE deltas become visible in the browser before completion", async () => {
+async function openScenario(scenario, timeoutMs = 1200) {
   const page = await browser.newPage();
-  const pageErrors = [];
+  const pageErrors = [], consoleErrors = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
-
-  const streamResponsePromise = page.waitForResponse((response) =>
-    response.url().endsWith("/stream")
+  page.on("console", (message) => { if (message.type() === "error") consoleErrors.push(message.text()); });
+  const responsePromise = page.waitForResponse((response) => response.url().endsWith("/stream?scenario=" + scenario));
+  await page.goto(baseUrl + "/?scenario=" + scenario + "&timeoutMs=" + timeoutMs);
+  return { page, response: await responsePromise, pageErrors, consoleErrors };
+}
+function assertNoBrowserErrors(result) {
+  assert.deepEqual(result.pageErrors, []);
+  assert.deepEqual(result.consoleErrors, []);
+}
+test("multiple SSE deltas render before completion, preserve order and ignore duplicate sequence", async () => {
+  const result = await openScenario("basic"), page = result.page;
+  assert.equal(result.response.status(), 200);
+  assert.match(result.response.headers()["content-type"], /^text\/event-stream/);
+  await page.waitForFunction(() => document.querySelector("#assistant-message").dataset.deltaCount === "1");
+  assert.deepEqual(
+    await page.locator("#assistant-message").evaluate((el) => ({ text: el.textContent, complete: el.dataset.complete })),
+    { text: "سلام", complete: "false" }
   );
-  await page.goto(baseUrl);
-  const streamResponse = await streamResponsePromise;
-
-  assert.equal(streamResponse.status(), 200);
-  assert.match(streamResponse.headers()["content-type"], /^text\/event-stream/);
-
-  await page.waitForFunction(() =>
-    document.querySelector("#assistant-message").textContent === "سلام"
+  await page.waitForFunction(() => document.querySelector("#stream-state").dataset.state === "complete");
+  assert.deepEqual(
+    await page.locator("#assistant-message").evaluate((el) => ({
+      text: el.textContent, count: el.dataset.deltaCount, sequences: el.dataset.sequences, complete: el.dataset.complete
+    })),
+    { text: "سلام از بازار ایران", count: "3", sequences: "0,1,2", complete: "true" }
   );
-  const interim = await page.locator("#assistant-message").evaluate((element) => ({
-    text: element.textContent,
-    complete: element.dataset.complete
-  }));
-  assert.deepEqual(interim, { text: "سلام", complete: "false" });
-
-  await page.waitForFunction(() =>
-    document.querySelector("#assistant-message").dataset.complete === "true"
-  );
-  const finalText = await page.locator("#assistant-message").textContent();
-  const finalState = await page.locator("#stream-state").textContent();
-
-  assert.equal(finalText, "سلام از آزمایشگاه");
-  assert.equal(finalState, "پاسخ کامل شد");
-  assert.deepEqual(pageErrors, []);
-  await page.close();
+  assertNoBrowserErrors(result); await page.close();
+});
+test("Persian UTF-8 remains intact when a multibyte character crosses response writes", async () => {
+  const result = await openScenario("utf8-split"), page = result.page;
+  assert.equal(result.response.status(), 200);
+  await page.waitForFunction(() => document.querySelector("#stream-state").dataset.state === "complete");
+  assert.equal(await page.locator("#assistant-message").textContent(), "سلام، بازار ایران — تهران");
+  assertNoBrowserErrors(result); await page.close();
+});
+test("HTTP 503 is surfaced without marking the response complete", async () => {
+  const result = await openScenario("server-error"), page = result.page;
+  assert.equal(result.response.status(), 503);
+  await page.waitForFunction(() => document.querySelector("#stream-state").dataset.state === "error");
+  assert.equal(await page.locator("#stream-state").getAttribute("data-error-code"), "HTTP_503");
+  assert.equal(await page.locator("#assistant-message").getAttribute("data-complete"), "false");
+  assertNoBrowserErrors(result); await page.close();
+});
+test("stalled response is aborted and reported as timeout", async () => {
+  const result = await openScenario("timeout", 250), page = result.page;
+  await page.waitForFunction(() => document.querySelector("#stream-state").dataset.state === "error");
+  assert.equal(await page.locator("#stream-state").getAttribute("data-error-code"), "TIMEOUT");
+  assert.equal(await page.locator("#assistant-message").textContent(), "");
+  assertNoBrowserErrors(result); await page.close();
+});
+test("abrupt disconnect cannot be accepted as a completed answer", async () => {
+  const result = await openScenario("disconnect", 2000), page = result.page;
+  await page.waitForFunction(() => document.querySelector("#stream-state").dataset.state === "error");
+  assert.equal(await page.locator("#stream-state").getAttribute("data-error-code"), "CONNECTION_LOST");
+  assert.equal(await page.locator("#assistant-message").getAttribute("data-complete"), "false");
+  assertNoBrowserErrors(result); await page.close();
+});
+test("truncated final SSE frame is rejected and partial JSON is not displayed", async () => {
+  const result = await openScenario("truncated"), page = result.page;
+  await page.waitForFunction(() => document.querySelector("#stream-state").dataset.state === "error");
+  assert.equal(await page.locator("#stream-state").getAttribute("data-error-code"), "TRUNCATED_FRAME");
+  assert.equal(await page.locator("#assistant-message").textContent(), "");
+  assertNoBrowserErrors(result); await page.close();
+});
+test("missing delta sequence is rejected instead of returning a successful partial answer", async () => {
+  const result = await openScenario("sequence-gap"), page = result.page;
+  await page.waitForFunction(() => document.querySelector("#stream-state").dataset.state === "error");
+  assert.equal(await page.locator("#stream-state").getAttribute("data-error-code"), "SEQUENCE_GAP");
+  assert.equal(await page.locator("#assistant-message").getAttribute("data-complete"), "false");
+  assertNoBrowserErrors(result); await page.close();
 });
