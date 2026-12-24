@@ -109,9 +109,10 @@ Recreate the relevant test patterns inside the private repository's authorized e
 
 - Public repository: `soheildanesh1980-droid/bazaar-iran-ci-lab` (independent public test laboratory only).
 - Branch: `experiment/mission-324-sse-browser-20261224`.
-- Tested head SHA: `2a09638147ea6634bd425b9b4c22aea9eb54e239`.
+- Tested head SHA: `83f07adb94afa7ddd6b045dd537ac3cf0f28a169`.
 - Public draft PR: [#1 — independent incremental SSE browser experiment](https://github.com/soheildanesh1980-droid/bazaar-iran-ci-lab/pull/1).
-- Workflow run: [51651013086 — Public CI](https://github.com/soheildanesh1980-droid/bazaar-iran-ci-lab/actions/runs/51651013086).
+- Workflow run for the verified final experiment head: [51651215708 — Public CI](https://github.com/soheildanesh1980-droid/bazaar-iran-ci-lab/actions/runs/51651215708).
+- An earlier passing run, `51651013086`, is retained as historical execution evidence but is not the final-head citation.
 - Runner: standard GitHub-hosted `ubuntu-latest`; no larger runner, cache, artifact, paid service, private-repository token, or private repository checkout.
 - Job `Python and Node.js smoke tests`: **SUCCESS**. Existing Python and Node smoke suites completed successfully; Python compileall and JavaScript syntax checks also completed successfully.
 - Job `Chromium browser test for incremental HTTP SSE`: **SUCCESS**. Playwright `1.66.1` and Chromium installation completed; the browser test passed.
