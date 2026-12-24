@@ -16,7 +16,7 @@ before(async () => {
     server.listen(0, "127.0.0.1", resolve);
   });
   const address = server.address();
-  baseUrl = `http://127.0.0.1:\${address.port}`;
+  baseUrl = `http://127.0.0.1:${address.port}`;
   browser = await chromium.launch({ headless: true });
 });
 
@@ -41,7 +41,7 @@ test("HTTP SSE deltas become visible in the browser before completion", async ()
   const streamResponse = await streamResponsePromise;
 
   assert.equal(streamResponse.status(), 200);
-  assert.match(streamResponse.headers()["content-type"], /^text\\/event-stream/);
+  assert.match(streamResponse.headers()["content-type"], /^text\/event-stream/);
 
   await page.waitForFunction(() =>
     document.querySelector("#assistant-message").textContent === "سلام"
