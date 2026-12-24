@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - experiment/mission-324-sse-browser-20261224
   pull_request:
     branches:
       - main
