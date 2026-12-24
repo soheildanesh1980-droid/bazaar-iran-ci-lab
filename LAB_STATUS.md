@@ -101,3 +101,22 @@ Use this public lab only for explicitly owner-approved, non-confidential, standa
 
 ### Next step for Mission 324
 Recreate the relevant test patterns inside the private repository's authorized environment using its own code and non-public CI. Do not copy private source, internal prompts, private fixtures, or project memory into this public lab. Any future public test must be generic, synthetic, and independently reviewed before publication.
+
+
+## Stage 3 — independent HTTP/SSE and Chromium browser verification (2026-12-24)
+
+**Status: PASS — public GitHub Actions completed successfully on the experiment branch.**
+
+- Public repository: `soheildanesh1980-droid/bazaar-iran-ci-lab` (independent public test laboratory only).
+- Branch: `experiment/mission-324-sse-browser-20261224`.
+- Tested head SHA: `2a09638147ea6634bd425b9b4c22aea9eb54e239`.
+- Public draft PR: [#1 — independent incremental SSE browser experiment](https://github.com/soheildanesh1980-droid/bazaar-iran-ci-lab/pull/1).
+- Workflow run: [51651013086 — Public CI](https://github.com/soheildanesh1980-droid/bazaar-iran-ci-lab/actions/runs/51651013086).
+- Runner: standard GitHub-hosted `ubuntu-latest`; no larger runner, cache, artifact, paid service, private-repository token, or private repository checkout.
+- Job `Python and Node.js smoke tests`: **SUCCESS**. Existing Python and Node smoke suites completed successfully; Python compileall and JavaScript syntax checks also completed successfully.
+- Job `Chromium browser test for incremental HTTP SSE`: **SUCCESS**. Playwright `1.66.1` and Chromium installation completed; the browser test passed.
+- Browser assertions covered HTTP 200 and `text/event-stream`, first visible text delta before completion, final reconstructed text `سلام از آزمایشگاه`, completion state, and zero page errors.
+- The HTTP/SSE server and browser page are newly authored generic lab examples using synthetic text. No private Bazaar Iran source, repository history, project memory, credentials, personal data, private endpoint, Qwen weights, or model credentials were transferred or used.
+- Interpretation: this verifies a generic incremental HTTP/SSE-to-DOM browser pattern in the public lab. It does **not** verify the private application's frontend/backend integration, real Qwen inference, or Mission 324 Browser E2E.
+- Private Mission 324 real-Qwen Browser E2E and private Build/CI remain **NOT_RUN / NOT_VERIFIED**. The private Actions freeze through 2026-12-31 remains in force for the private repository; the public-lab run does not override it.
+- Public PR #1 remains **OPEN / DRAFT / UNMERGED**. Public `main` and private repository were not modified by the test-code experiment.
