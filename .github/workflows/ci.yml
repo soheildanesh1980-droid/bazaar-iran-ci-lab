@@ -76,3 +76,7 @@ jobs:
         run: |
           export NODE_PATH="$(npm root -g)"
           node --test tests/e2e/rtl-layout.test.cjs
+      - name: "Verify listing feed layout, pagination and nav contract"
+        run: |
+          export NODE_PATH="$(npm root -g)"
+          node --test tests/e2e/feed-layout-contract.test.cjs
