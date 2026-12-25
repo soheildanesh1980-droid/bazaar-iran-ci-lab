@@ -152,3 +152,14 @@ Recreate the relevant test patterns inside the private repository's authorized e
 - Wired into the `browser-sse` job as "Verify CSP data: upload contract".
 - Local verification (system Chromium with Playwright `1.66.1`): 2/2 cases PASS. No private source, secret, history or endpoint used.
 - This asserts a generic web-platform contract only; it does not certify any private product CSP. The matching public CI run for this stage is recorded in the next dated entry.
+
+
+## Stage 7 — Public CI result for the CSP contract (2026-12-25)
+
+- Verified head: `d03de326826a7952af72f0a0e34fa4fa6eae5674` (branch `experiment/mission-324-sse-browser-20261224`).
+- An earlier head `0f2f8a72` run [51712489089](https://github.com/soheildanesh1980-droid/bazaar-iran-ci-lab/actions/runs/51712489089) **FAILED with zero jobs**: the step name `Verify CSP data: upload contract` parsed as a YAML mapping. The name is now quoted and `ci.yml` was re-validated before pushing.
+- Verified head:
+  - push run [51712567088](https://github.com/soheildanesh1980-droid/bazaar-iran-ci-lab/actions/runs/51712567088): **SUCCESS**; `Python and Node.js contract tests` (11 steps) + `Chromium browser test for incremental HTTP SSE` (10 steps).
+  - pull_request run [51712571832](https://github.com/soheildanesh1980-droid/bazaar-iran-ci-lab/actions/runs/51712571832): **SUCCESS**.
+- Job-log evidence (run 51712567088): Python `Ran 21 tests ... OK`; Node `tests 9 / pass 9 / fail 0`; `Static validation passed: 6 Python, 7 JavaScript, 1 HTML, 1 CSS, 1 Shell`; SSE browser 7/7; CSP step: `connect-src without data: blocks a data: URL fetch` and `connect-src with data: allows the data: URL fetch`.
+- Status: **PASS** — public synthetic contract only; it does not certify any private product or private Actions.
