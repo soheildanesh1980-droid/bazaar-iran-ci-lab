@@ -53,3 +53,27 @@ NODE_PATH="$(npm root -g)" node --test tests/e2e/sse-browser.test.cjs
 Mission 324 remains the continuing private-project mission. Public lab experiments provide reusable, generic conformance tests for conversation context, AI orchestration boundaries, SSE transport, browser rendering, safety controls and domain workflows. They do not transfer private implementation and do not count as proof of real Qwen-to-product-browser integration. Keep every result tied to its exact tested SHA and workflow run.
 
 See [LAB_STATUS.md](LAB_STATUS.md) for dated evidence and current gaps.
+
+## Stage 8: long-scroll feed, dedupe and boost ordering
+
+`tests/e2e/ladder-long-scroll.test.cjs` is an independent Chromium contract for the behaviour
+of a paginated marketplace feed under a long scroll. It serves its own synthetic pages from an
+in-process HTTP server: 240 fabricated rows where three carry an active paid boost, one carries a
+boost outside the 30-day window, three are expired, two are deleted and one is unapproved.
+
+The contract asserts that:
+
+- every visible listing appears exactly once while scrolling 12 pages to the end,
+- the served order stays stable and active boosts lead the feed while the stale boost does not,
+- deleted, expired and unapproved listings never reach the page,
+- the feed element contains listing rows only, with no banner or ad slot between rows,
+- a failed page shows an error through `aria-live` with a retry control, and retry resumes
+  without duplicating rows,
+- a five-item bottom bar stays below the last row,
+- the scroll position is restored when a detail view is closed.
+
+`tests/test_pagination_ladder_contract.py` checks the same ordering, visibility, cursor and page
+size rules as pure Python logic, so they run in the dependency-free contract job.
+
+Local verification uses the system Chromium through `LAB_CHROMIUM_PATH`; in CI the pinned
+Playwright build is used. A passing run here still certifies only this synthetic harness.

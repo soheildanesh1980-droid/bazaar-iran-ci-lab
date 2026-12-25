@@ -80,3 +80,7 @@ jobs:
         run: |
           export NODE_PATH="$(npm root -g)"
           node --test tests/e2e/feed-layout-contract.test.cjs
+      - name: "Verify long scroll, dedupe and boost ordering contract"
+        run: |
+          export NODE_PATH="$(npm root -g)"
+          node --test tests/e2e/ladder-long-scroll.test.cjs
