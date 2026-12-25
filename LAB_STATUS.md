@@ -187,3 +187,17 @@ Recreate the relevant test patterns inside the private repository's authorized e
 - Job-log evidence (run 51834493779): new step `tests 4 / pass 4 / fail 0` in 3.8 s with `long-scroll pages=12 total=63ms slowest=26ms`; Python `Ran 30 tests ... OK`; Node `tests 9 / pass 9 / fail 0`; static validation `7 Python, 10 JavaScript, 1 HTML, 1 CSS, 1 Shell`.
 - Local pre-push verification (system Chromium 156, Node 24.22): Python 30/30, Node smoke + SSE parser 9/9, static validation OK, new browser contract 4/4.
 - Status: **PASS** — synthetic contract only. It does not certify the private product, its database, its AI integration, or the private Actions pipeline, which still has no runner assigned.
+
+## Stage 10 — home hero, Tehran banner and five-item bar overlay contract (2026-12-25)
+
+- Added `tests/e2e/home-shell-overlay-contract.test.cjs` (real Chromium, synthetic shell):
+  - the hero panel must not contain the category grid or the feed, so a hero wrapper left open cannot clip the rest of the page;
+  - the fixed bottom bar must hold exactly the five owner entries (آگهی‌ها، نشان‌ها، ثبت آگهی، چت و تماس، بازار من) and must never carry «هوش مصنوعی»;
+  - the Tehran banner stays at least 80 px tall, is not covered by the bar at the top of the page, and the last feed row is not hidden by the bar at the end of the feed — checked on 320x480, 360x640, 390x844 and 640x360 (short landscape).
+- `tests/e2e/feed-layout-contract.cjs` was updated from the old four-entry bar to the five owner entries, so both contracts now agree.
+- Wired into `browser-sse` as "Verify home hero, banner and five-item bar overlay contract".
+- Verified head `14cec8ba7d4812b23a917c8ef4cb9e6e77162899` (branch `experiment/mission-324-sse-browser-20261224`):
+  - push run [51839684714](https://github.com/soheildanesh1980-droid/bazaar-iran-ci-lab/actions/runs/51839684714): **SUCCESS**, both jobs green.
+- Job-log evidence (run 51839684714): Python `Ran 30 tests ... OK`; Node smoke + SSE parser `tests 9`; browser steps `sse 7`, `csp 2`, `rtl 4`, `feed 7`, `long-scroll 4`, `overlay 2` — 26 browser checks, none failed.
+- Local pre-push verification (system Chromium, Node 24.22): the three browser contracts ran 13/13 with 0 failures; `tests/static_validate.py` passed (7 Python, 11 JavaScript, 1 HTML, 1 CSS, 1 Shell).
+- Status: **PASS** — synthetic contract only; it does not certify the private product's real home page, its data source or its API.
