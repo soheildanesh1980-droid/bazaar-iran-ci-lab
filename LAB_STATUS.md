@@ -174,3 +174,16 @@ Recreate the relevant test patterns inside the private repository's authorized e
 - Job-log evidence: `node --test tests/e2e/rtl-layout.test.cjs` printed four passing checks — RTL right-edge placement, no horizontal overflow, keyboard order plus focus ring, and contrast.
 - Local measurement on the same file (2026-12-25, 4 vCPU / 16 GB container, system Chromium): 300 synthetic SSE requests at concurrency 30 gave 52.7 rps, p50 551 ms, p95 622 ms, p99 663 ms, 0 errors. The demo scenario streams on a scripted ~0.5 s schedule, so these numbers describe the harness only; they are **not** product capacity evidence.
 - Status: **PASS** — generic web-platform contract only; it does not certify the private product's UI.
+
+## Stage 9 — long-scroll, dedupe and boost ordering contract (2026-12-25)
+
+- Added independent generic tests for a paginated marketplace feed:
+  - `tests/e2e/ladder-long-scroll.test.cjs` (real Chromium): an in-process synthetic server serves 240 rows over 12 cursor pages — 3 active boosts, 1 boost outside the 30-day window, 3 expired, 2 deleted, 1 unapproved. It asserts a single occurrence per listing, stable order, active boosts leading the feed, the stale boost not prioritised, no hidden listing rendered, no banner inside the feed, an `aria-live` error with a working retry that resumes without duplicates, a five-item bottom bar clear of the last row, and scroll restoration after a detail view.
+  - `tests/test_pagination_ladder_contract.py`: the same visibility, ordering, page-size and cursor rules as pure Python (9 cases), so they run in the dependency-free job.
+- Wired into `browser-sse` as "Verify long scroll, dedupe and boost ordering contract"; `ci.yml` re-validated as YAML before pushing.
+- Verified head `2c74db5bdf5e93ecc4cb2920dcc21ac3b5253d2f` (branch `experiment/mission-324-sse-browser-20261224`):
+  - push run [51834493779](https://github.com/soheildanesh1980-droid/bazaar-iran-ci-lab/actions/runs/51834493779): **SUCCESS**, 2 jobs, real runners `GitHub Actions 1000006188/1000006189`, 13 and 11 steps.
+  - pull_request run [51834499078](https://github.com/soheildanesh1980-droid/bazaar-iran-ci-lab/actions/runs/51834499078): **SUCCESS**, runners `1000006190/1000006191`.
+- Job-log evidence (run 51834493779): new step `tests 4 / pass 4 / fail 0` in 3.8 s with `long-scroll pages=12 total=63ms slowest=26ms`; Python `Ran 30 tests ... OK`; Node `tests 9 / pass 9 / fail 0`; static validation `7 Python, 10 JavaScript, 1 HTML, 1 CSS, 1 Shell`.
+- Local pre-push verification (system Chromium 156, Node 24.22): Python 30/30, Node smoke + SSE parser 9/9, static validation OK, new browser contract 4/4.
+- Status: **PASS** — synthetic contract only. It does not certify the private product, its database, its AI integration, or the private Actions pipeline, which still has no runner assigned.
