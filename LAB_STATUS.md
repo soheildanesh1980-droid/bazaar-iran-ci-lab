@@ -201,3 +201,18 @@ Recreate the relevant test patterns inside the private repository's authorized e
 - Job-log evidence (run 51839684714): Python `Ran 30 tests ... OK`; Node smoke + SSE parser `tests 9`; browser steps `sse 7`, `csp 2`, `rtl 4`, `feed 7`, `long-scroll 4`, `overlay 2` — 26 browser checks, none failed.
 - Local pre-push verification (system Chromium, Node 24.22): the three browser contracts ran 13/13 with 0 failures; `tests/static_validate.py` passed (7 Python, 11 JavaScript, 1 HTML, 1 CSS, 1 Shell).
 - Status: **PASS** — synthetic contract only; it does not certify the private product's real home page, its data source or its API.
+
+## Stage 11 — independent assistant contract for the integrated AI (2026-12-25)
+
+- Added `tests/test_ai_contracts.py` (12 tests, pure in-memory harness, no private code):
+  - grounding: every citation must exist in the supplied context and inactive rows (hidden/expired) are never cited;
+  - an empty or fully inactive context is refused with an explicit "no data" answer instead of an invented listing;
+  - memory is written only after explicit consent and is erased when consent is withdrawn;
+  - memory never crosses account boundaries;
+  - a price change is a proposal first, applied only after the owning account confirms the token, only once, and never for an inactive listing.
+- Wired automatically into the existing Python job (`python -m unittest discover -s tests -v`); no workflow change was needed.
+- Verified head `2a28bce62360d13f61aaa4c7bd125cca5008e7e0` (branch `experiment/mission-324-sse-browser-20261224`):
+  - push run [51861423863](https://github.com/soheildanesh1980-droid/bazaar-iran-ci-lab/actions/runs/51861423863): **SUCCESS**.
+  - pull_request run [51861428226](https://github.com/soheildanesh1980-droid/bazaar-iran-ci-lab/actions/runs/51861428226): **SUCCESS**.
+- Local pre-push verification: `python -m unittest discover -s tests` → `Ran 42 tests ... OK`; `python tests/static_validate.py` → `8 Python, 11 JavaScript, 1 HTML, 1 CSS, 1 Shell` passed.
+- Status: **PASS** — synthetic contract only. It states generic marketplace-AI expectations; it does not certify the private product's real model, backend, database or privacy implementation.
