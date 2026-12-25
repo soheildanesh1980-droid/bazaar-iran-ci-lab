@@ -163,3 +163,14 @@ Recreate the relevant test patterns inside the private repository's authorized e
   - pull_request run [51712571832](https://github.com/soheildanesh1980-droid/bazaar-iran-ci-lab/actions/runs/51712571832): **SUCCESS**.
 - Job-log evidence (run 51712567088): Python `Ran 21 tests ... OK`; Node `tests 9 / pass 9 / fail 0`; `Static validation passed: 6 Python, 7 JavaScript, 1 HTML, 1 CSS, 1 Shell`; SSE browser 7/7; CSP step: `connect-src without data: blocks a data: URL fetch` and `connect-src with data: allows the data: URL fetch`.
 - Status: **PASS** — public synthetic contract only; it does not certify any private product or private Actions.
+
+## Stage 8 — RTL, keyboard and contrast contract (2026-12-25)
+
+- Added independent generic test `tests/e2e/rtl-layout.test.cjs` (synthetic page, real Chromium at 360×640): `dir=rtl` flow with the first control on the right edge, no horizontal overflow, DOM keyboard order with a visible focus ring, and WCAG AA body-text contrast.
+- Wired into the `browser-sse` job as "Verify RTL, keyboard and contrast contract".
+- Verified head `dd6c255a`:
+  - push run [51717030809](https://github.com/soheildanesh1980-droid/bazaar-iran-ci-lab/actions/runs/51717030809): **SUCCESS**.
+  - pull_request run [51717037043](https://github.com/soheildanesh1980-droid/bazaar-iran-ci-lab/actions/runs/51717037043): **SUCCESS**.
+- Job-log evidence: `node --test tests/e2e/rtl-layout.test.cjs` printed four passing checks — RTL right-edge placement, no horizontal overflow, keyboard order plus focus ring, and contrast.
+- Local measurement on the same file (2026-12-25, 4 vCPU / 16 GB container, system Chromium): 300 synthetic SSE requests at concurrency 30 gave 52.7 rps, p50 551 ms, p95 622 ms, p99 663 ms, 0 errors. The demo scenario streams on a scripted ~0.5 s schedule, so these numbers describe the harness only; they are **not** product capacity evidence.
+- Status: **PASS** — generic web-platform contract only; it does not certify the private product's UI.
