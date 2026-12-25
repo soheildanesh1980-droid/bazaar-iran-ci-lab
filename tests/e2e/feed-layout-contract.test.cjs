@@ -3,8 +3,8 @@
 // Rule under test (generic web behaviour, no product code): a home feed that
 // shows real listings must render image-left/text-right rows in RTL, load more
 // pages without duplicates or duplicate in-flight requests, expose loading,
-// empty and error states with retry, and keep the last row above a 4-item
-// bottom bar on a 360x640 viewport.
+// empty and error states with retry, and keep the last row above the five-item
+// owner bottom bar (آگهی‌ها، نشان‌ها، ثبت آگهی، چت و تماس، بازار من) on 360x640.
 //
 // This is a synthetic harness with fabricated data. It never touches the
 // private product, its API, its database or its users.
@@ -41,6 +41,7 @@ const PAGE = `<!doctype html><html dir="rtl" lang="fa"><meta charset="utf-8">
 <button id="retry" hidden>تلاش دوباره</button>
 <nav class="bottom-nav" aria-label="ناوبری">
   <a href="#feed">آگهی‌ها</a>
+  <button type="button">نشان‌ها</button>
   <button type="button">ثبت آگهی</button>
   <button type="button">چت و تماس</button>
   <button type="button">بازار من</button>
@@ -243,11 +244,11 @@ test('empty response shows an explicit empty state', async () => {
   } finally { MODE.value = 'ok'; await context.close(); }
 });
 
-test('bottom bar keeps four entries and never covers the last row on mobile', async () => {
+test('bottom bar keeps the five owner entries and never covers the last row on mobile', async () => {
   const { context, page } = await openFeed({ width: 360, height: 640 });
   try {
     const labels = (await page.locator('.bottom-nav > *').allInnerTexts()).map((text) => text.trim()).filter(Boolean);
-    assert.deepEqual(labels, ['آگهی‌ها', 'ثبت آگهی', 'چت و تماس', 'بازار من']);
+    assert.deepEqual(labels, ['آگهی‌ها', 'نشان‌ها', 'ثبت آگهی', 'چت و تماس', 'بازار من']);
     await page.evaluate(async (total) => {
       while (!window.__feedState.done) {
         window.scrollTo(0, document.documentElement.scrollHeight);

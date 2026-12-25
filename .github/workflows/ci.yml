@@ -84,3 +84,7 @@ jobs:
         run: |
           export NODE_PATH="$(npm root -g)"
           node --test tests/e2e/ladder-long-scroll.test.cjs
+      - name: "Verify home hero, banner and five-item bar overlay contract"
+        run: |
+          export NODE_PATH="$(npm root -g)"
+          node --test tests/e2e/home-shell-overlay-contract.test.cjs
