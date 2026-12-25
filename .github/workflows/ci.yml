@@ -72,3 +72,7 @@ jobs:
         run: |
           export NODE_PATH="$(npm root -g)"
           node --test tests/e2e/csp-connect-contract.test.cjs
+      - name: "Verify RTL, keyboard and contrast contract"
+        run: |
+          export NODE_PATH="$(npm root -g)"
+          node --test tests/e2e/rtl-layout.test.cjs
