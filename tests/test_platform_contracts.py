@@ -111,7 +111,7 @@ class PublicRepositoryBoundaryTests(unittest.TestCase):
 
     def test_public_tree_does_not_contain_private_repository_identity_or_env_files(self):
         forbidden = "/".join(("soheildanesh1980-droid", "bazaar-iran-v136-private"))
-        for path in ROOT.parent.rglob("*"):
+        for path in REPO_ROOT.rglob("*"):
             if not path.is_file() or ".git" in path.parts:
                 continue
             self.assertFalse(path.name == ".env" or path.name.startswith(".env."), str(path))
