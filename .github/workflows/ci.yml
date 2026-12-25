@@ -7,12 +7,17 @@ on:
   pull_request:
     branches:
       - main
+  schedule:
+    - cron: "23 4 * * *"
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: public-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   smoke:
-    name: Python and Node.js smoke tests
+    name: Python and Node.js contract tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -29,7 +34,7 @@ jobs:
         with:
           node-version: "24"
           package-manager-cache: false
-      - name: Run Python smoke tests
+      - name: Run Python unit and platform contract tests
         run: |
           python --version
           python -m unittest discover -s tests -v
