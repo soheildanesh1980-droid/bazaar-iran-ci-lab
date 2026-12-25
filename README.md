@@ -13,6 +13,7 @@ The private project remains the source of truth. This lab may contain only indep
 - Synthetic API response contract validation and Node-to-Python subprocess interoperability.
 - Incremental SSE parsing, UTF-8 byte-boundary handling, duplicate/sequence validation and truncated-frame rejection.
 - Generic synthetic HTTP/SSE browser scenarios in Chromium: progressive DOM updates, ordering, duplicate suppression, HTTP 503, timeout, disconnect, truncated frame and sequence gap.
+- Generic CSP contract in Chromium: a page that reads a compressed `data:` image URL with `fetch()` must be served with `data:` in `connect-src`; `connect-src 'self'` blocks the read and breaks client-side upload. Both directions are asserted.
 - Public capability contract checks across goods/classifieds, real estate, vehicles, services, hiring, education, business/trade, agency CRM, orders/payments, messaging, trust/safety, geo/location, developer platform and central AI.
 - Public repository boundary checks for synthetic fixture labeling, common credential patterns, read-only workflow permissions and forbidden private-repository identity.
 

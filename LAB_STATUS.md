@@ -133,3 +133,22 @@ Recreate the relevant test patterns inside the private repository's authorized e
 - An earlier test commit `a7148a4a61018e4e2b56bdc494a7c5445a062ccd` had two assertion failures because those expected network diagnostics were treated as unexpected Console errors. The test assertion was narrowed in the tested SHA above; the seven Browser cases then passed.
 - All fixtures and payloads are synthetic. No private repository contents, Git history, Qwen weights, secrets, or private evidence are used. This CI result is not proof of real Qwen streaming in the private product.
 - This status-only record is added after the tested SHA; it changes no code and is not itself covered by a new CI run. The two run IDs above remain tied to the exact implementation SHA shown at the top.
+
+
+## Stage 5 — Repository-boundary path correction and re-verified head (2026-12-25)
+
+- Earlier head `5cb7121d` run [51697503182](https://github.com/soheildanesh1980-droid/bazaar-iran-ci-lab/actions/runs/51697503182) **FAILED**: `tests/test_platform_contracts.py` resolved `ROOT` to the `tests/` directory, so the contract/fixture paths and the repo-root boundary scan were wrong for the GitHub checkout layout.
+- Correction commit `45c0355b` ("fix(lab): complete repository boundary path correction") resolves contract/fixture paths under `tests/` and scans the true repository root. It changes no product or private material.
+- Head `45c0355b18ffbf097a917a8e51cf3a181e40eb75` re-verified on standard GitHub-hosted runners:
+  - push run [51697622825](https://github.com/soheildanesh1980-droid/bazaar-iran-ci-lab/actions/runs/51697622825): **SUCCESS** (67s); `Python and Node.js contract tests` (11 steps) and `Chromium browser test for incremental HTTP SSE` (9 steps).
+  - pull_request run [51697629421](https://github.com/soheildanesh1980-droid/bazaar-iran-ci-lab/actions/runs/51697629421): **SUCCESS** (74s).
+- `ci.yml` at this head differs from the earlier successful `f2b8bcf2` only by a daily `schedule`, a `concurrency` group and job/step naming; the two-job structure (smoke + browser-sse) is unchanged.
+- Local re-execution on `45c0355b` (2026-12-25): Python `unittest` 21/21 OK; Node `node-smoke` + `sse-parser` 9/9; `static_validate.py` 6 Python / 6 JavaScript / 1 HTML / 1 CSS / 1 Shell; `bash -n tests/smoke.sh` OK.
+
+## Stage 6 — CSP data: URL upload contract (2026-12-25)
+
+- Gap found: the lab had **no CSP contract check**, while there is a real browser-only upload failure when `connect-src` omits `data:` and a client reads a compressed image back with `fetch('data:...')`.
+- Added independent generic test `tests/e2e/csp-connect-contract.test.cjs`: two synthetic localhost pages, one CSP per case, real Chromium. It asserts `connect-src 'self'` blocks `fetch(data:)` and `connect-src 'self' data:` allows it, with same-origin fetch working in both.
+- Wired into the `browser-sse` job as "Verify CSP data: upload contract".
+- Local verification (system Chromium with Playwright `1.66.1`): 2/2 cases PASS. No private source, secret, history or endpoint used.
+- This asserts a generic web-platform contract only; it does not certify any private product CSP. The matching public CI run for this stage is recorded in the next dated entry.

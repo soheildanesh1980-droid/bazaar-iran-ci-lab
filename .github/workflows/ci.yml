@@ -68,3 +68,7 @@ jobs:
         run: |
           export NODE_PATH="$(npm root -g)"
           node --test tests/e2e/sse-browser.test.cjs
+      - name: Verify CSP data: upload contract
+        run: |
+          export NODE_PATH="$(npm root -g)"
+          node --test tests/e2e/csp-connect-contract.test.cjs
