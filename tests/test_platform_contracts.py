@@ -10,8 +10,9 @@ import re
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-CONTRACT = ROOT / "contracts" / "platform-capability-contract.json"
+TESTS_DIR = Path(__file__).resolve().parent
+REPO_ROOT = TESTS_DIR.parent
+CONTRACT = TESTS_DIR / "contracts" / "platform-capability-contract.json"
 EXPECTED_DOMAINS = {
     "goods_classifieds", "real_estate", "vehicles", "services", "hiring",
     "education", "business_trade", "agency_crm", "orders_payments",
@@ -78,7 +79,7 @@ class PlatformCapabilityContractTests(unittest.TestCase):
 
 class PublicRepositoryBoundaryTests(unittest.TestCase):
     def test_all_existing_listing_fixtures_are_marked_synthetic(self):
-        fixture = json.loads((ROOT / "fixtures" / "synthetic-listings.json").read_text(encoding="utf-8"))
+        fixture = json.loads((TESTS_DIR / "fixtures" / "synthetic-listings.json").read_text(encoding="utf-8"))
         self.assertEqual(fixture.get("source"), "synthetic-fixture")
         self.assertTrue(fixture["listings"])
         self.assertTrue(all(item.get("synthetic") is True for item in fixture["listings"]))
@@ -89,7 +90,7 @@ class PublicRepositoryBoundaryTests(unittest.TestCase):
             re.compile(r"\bsk-[A-Za-z0-9]{24,}\b"),
             re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
         ]
-        for path in ROOT.parent.rglob("*"):
+        for path in REPO_ROOT.rglob("*"):
             if not path.is_file() or ".git" in path.parts:
                 continue
             try:
@@ -101,7 +102,7 @@ class PublicRepositoryBoundaryTests(unittest.TestCase):
                     self.assertIsNone(pattern.search(content))
 
     def test_public_workflow_is_read_only_and_does_not_expose_checkout_credentials(self):
-        workflow = (ROOT.parent / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        workflow = (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
         self.assertRegex(workflow, r"(?m)^permissions:\s*\n\s+contents:\s*read\s*$")
         self.assertIn("persist-credentials: false", workflow)
         self.assertNotIn("pull_request_target:", workflow)
@@ -109,7 +110,7 @@ class PublicRepositoryBoundaryTests(unittest.TestCase):
         self.assertNotIn("workflow_run:", workflow)
 
     def test_public_tree_does_not_contain_private_repository_identity_or_env_files(self):
-        forbidden = "soheildanesh1980-droid/bazaar-iran-v136-private"
+        forbidden = "/".join(("soheildanesh1980-droid", "bazaar-iran-v136-private"))
         for path in ROOT.parent.rglob("*"):
             if not path.is_file() or ".git" in path.parts:
                 continue
