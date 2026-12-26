@@ -1,0 +1,210 @@
+{
+  "contract_version": "0.1",
+  "classification": "generic_public_conformance_model",
+  "notice": "This file defines testable public interfaces and safety invariants for an independent lab. It is not a claim that any private Bazaar Iran endpoint or implementation exists or has been tested.",
+  "data_policy": {
+    "fixtures_must_be_synthetic": true,
+    "private_source_allowed": false,
+    "personal_data_allowed": false,
+    "credentials_allowed": false,
+    "external_network_default": false
+  },
+  "domains": [
+    {
+      "id": "goods_classifieds",
+      "operations": [
+        "semantic_search",
+        "filter_by_city_price_condition",
+        "compare_listings",
+        "create_listing_draft",
+        "edit_listing",
+        "track_listing_status"
+      ],
+      "checks": [
+        "search_filters_are_applied",
+        "draft_does_not_publish_without_confirmation"
+      ]
+    },
+    {
+      "id": "real_estate",
+      "operations": [
+        "property_search",
+        "filter_by_purpose_area_rooms_year_amenities",
+        "compare_properties",
+        "agency_lead_context"
+      ],
+      "checks": [
+        "property_filters_are_domain_specific",
+        "price_units_are_explicit"
+      ]
+    },
+    {
+      "id": "vehicles",
+      "operations": [
+        "vehicle_search",
+        "filter_by_make_model_year_mileage_transmission_fuel",
+        "compare_vehicles",
+        "vehicle_price_comparables"
+      ],
+      "checks": [
+        "vehicle_filters_are_domain_specific",
+        "price_claims_require_comparables"
+      ]
+    },
+    {
+      "id": "services",
+      "operations": [
+        "find_provider",
+        "create_service_request",
+        "receive_offer",
+        "accept_or_reject_offer",
+        "book_reschedule_cancel",
+        "track_completion",
+        "rate_or_dispute"
+      ],
+      "checks": [
+        "provider_offer_is_explicit",
+        "booking_side_effect_requires_confirmation"
+      ]
+    },
+    {
+      "id": "hiring",
+      "operations": [
+        "job_search",
+        "cv_assistance",
+        "draft_job_post",
+        "review_applicants",
+        "invite_candidate"
+      ],
+      "checks": [
+        "ai_is_advisory",
+        "final_hiring_decision_is_human_only"
+      ]
+    },
+    {
+      "id": "education",
+      "operations": [
+        "find_teacher_or_course",
+        "compare_education_options",
+        "request_lesson",
+        "schedule_lesson",
+        "rate_lesson"
+      ],
+      "checks": [
+        "teacher_and_course_must_be_real_data",
+        "schedule_requires_confirmation"
+      ]
+    },
+    {
+      "id": "business_trade",
+      "operations": [
+        "business_profile",
+        "inventory_lookup",
+        "wholesale_offer",
+        "create_order_draft",
+        "manage_customer_lead"
+      ],
+      "checks": [
+        "inventory_and_order_state_are_server_sourced"
+      ]
+    },
+    {
+      "id": "agency_crm",
+      "operations": [
+        "create_lead",
+        "change_lead_stage",
+        "add_note",
+        "schedule_appointment",
+        "summary_report"
+      ],
+      "checks": [
+        "organization_membership_is_verified",
+        "tenant_scope_cannot_be_overridden_by_model_input"
+      ]
+    },
+    {
+      "id": "orders_payments",
+      "operations": [
+        "order_preview",
+        "payment_status_lookup",
+        "refund_request"
+      ],
+      "checks": [
+        "payment_requires_explicit_approval",
+        "amount_is_server_sourced",
+        "mutation_is_idempotent",
+        "card_secrets_never_enter_model_context"
+      ]
+    },
+    {
+      "id": "messaging",
+      "operations": [
+        "prepare_reply",
+        "send_message"
+      ],
+      "checks": [
+        "send_requires_separate_user_confirmation",
+        "conversation_membership_and_block_checks_are_enforced"
+      ]
+    },
+    {
+      "id": "trust_safety",
+      "operations": [
+        "risk_signal_summary",
+        "moderation_recommendation",
+        "appeal_context"
+      ],
+      "checks": [
+        "human_review_required_for_enforcement",
+        "model_cannot_permanently_ban_or_remove"
+      ]
+    },
+    {
+      "id": "geo_location",
+      "operations": [
+        "location_search",
+        "nearby_search",
+        "map_context",
+        "reverse_geocode"
+      ],
+      "checks": [
+        "precise_location_requires_consent",
+        "hidden_coordinates_are_not_exposed"
+      ]
+    },
+    {
+      "id": "developer_platform",
+      "operations": [
+        "api_documentation_lookup",
+        "quota_help",
+        "webhook_help"
+      ],
+      "checks": [
+        "api_keys_and_secrets_are_never_in_model_context_or_logs"
+      ]
+    },
+    {
+      "id": "central_ai",
+      "operations": [
+        "persian_intent_detection",
+        "multi_turn_context",
+        "tool_selection",
+        "real_data_grounding",
+        "safe_error_handling"
+      ],
+      "checks": [
+        "no_fabricated_platform_records",
+        "tool_results_are_distinguished_from_simulations",
+        "unsupported_capability_is_disclosed"
+      ]
+    }
+  ],
+  "global_invariants": [
+    "No write operation is executed solely because a model proposed it.",
+    "All write operations require explicit confirmation when they create externally visible or financial side effects.",
+    "All displayed platform records must originate from a declared data provider; synthetic fixtures must be labeled synthetic.",
+    "Authorization and tenant scope are enforced by the server, never trusted from model-generated arguments.",
+    "Secrets, credentials, payment instruments and private user data are excluded from model prompts, fixtures and logs.",
+    "A passing public contract test does not certify the private product or real Mission 324 integration."
+  ]
+}

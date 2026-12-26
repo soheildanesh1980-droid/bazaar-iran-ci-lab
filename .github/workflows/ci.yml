@@ -1,20 +1,23 @@
 name: Public CI
-
 on:
   push:
     branches:
       - main
+      - experiment/mission-324-sse-browser-20261224
   pull_request:
     branches:
       - main
+  schedule:
+    - cron: "23 4 * * *"
   workflow_dispatch:
-
 permissions:
   contents: read
-
+concurrency:
+  group: public-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   smoke:
-    name: Python and Node.js smoke tests
+    name: Python and Node.js contract tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -22,24 +25,66 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
       - name: Set up Python 3.13
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-
       - name: Set up Node.js 24
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: "24"
           package-manager-cache: false
-
-      - name: Run Python smoke tests
+      - name: Run Python unit and platform contract tests
         run: |
           python --version
           python -m unittest discover -s tests -v
-
-      - name: Run Node.js smoke tests
+      - name: Run Node.js and SSE parser tests
         run: |
           node --version
-          node --test tests/node-smoke.test.js
+          node --test tests/node-smoke.test.js tests/e2e/sse-parser.test.cjs
+      - name: Validate Python, JavaScript, HTML, CSS and Shell sources
+        run: |
+          python tests/static_validate.py
+          bash -n tests/smoke.sh
+  browser-sse:
+    name: Chromium browser test for incremental HTTP SSE
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Install pinned Playwright
+        run: npm install --global --no-audit --no-fund playwright@1.66.1
+      - name: Install Chromium and system dependencies
+        run: playwright install --with-deps chromium
+      - name: Verify HTTP SSE browser scenarios
+        run: |
+          export NODE_PATH="$(npm root -g)"
+          node --test tests/e2e/sse-browser.test.cjs
+      - name: "Verify CSP data URL upload contract"
+        run: |
+          export NODE_PATH="$(npm root -g)"
+          node --test tests/e2e/csp-connect-contract.test.cjs
+      - name: "Verify RTL, keyboard and contrast contract"
+        run: |
+          export NODE_PATH="$(npm root -g)"
+          node --test tests/e2e/rtl-layout.test.cjs
+      - name: "Verify listing feed layout, pagination and nav contract"
+        run: |
+          export NODE_PATH="$(npm root -g)"
+          node --test tests/e2e/feed-layout-contract.test.cjs
+      - name: "Verify long scroll, dedupe and boost ordering contract"
+        run: |
+          export NODE_PATH="$(npm root -g)"
+          node --test tests/e2e/ladder-long-scroll.test.cjs
+      - name: "Verify home hero, banner and five-item bar overlay contract"
+        run: |
+          export NODE_PATH="$(npm root -g)"
+          node --test tests/e2e/home-shell-overlay-contract.test.cjs
