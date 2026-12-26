@@ -63,15 +63,20 @@ def request(opener, method, path, payload=None, headers=None, raw=False):
     req = urllib.request.Request(url, data=body, method=method, headers=merged)
     try:
         with opener.open(req, timeout=TIMEOUT) as response:
-            status, headers_out, text = response.status, dict(response.getheaders()), response.read()
+            status, headers_out, text = response.status, _headers(response), response.read()
     except urllib.error.HTTPError as error:
-        status, headers_out, text = error.code, dict(error.getheaders()), error.read()
+        status, headers_out, text = error.code, _headers(error), error.read()
     if raw:
         return status, headers_out, text
     try:
         return status, headers_out, json.loads(text.decode("utf-8"))
     except (UnicodeDecodeError, ValueError):
         return status, headers_out, {"raw": text.decode("utf-8", "replace")[:400]}
+
+
+def _headers(response):
+    """Header names are case-insensitive (RFC 9110); HTTP/2 servers send lowercase."""
+    return {name.lower(): value for name, value in response.getheaders()}
 
 
 def parse_sse(text):
@@ -105,7 +110,7 @@ class ProductBlackBoxTest(unittest.TestCase):
         self.assertEqual(status, 200)
         text = body.decode("utf-8", "replace")
         self.assertIn("بازار ایران", text)
-        csp = headers.get("Content-Security-Policy", "")
+        csp = headers.get("content-security-policy", "")
         self.assertIn("connect-src", csp)
         self.assertIn("data:", csp, "client-side data uploads need data: in connect-src")
         self.assertNotIn("'unsafe-eval'", csp)
@@ -131,7 +136,7 @@ class ProductBlackBoxTest(unittest.TestCase):
         status, headers, body = request(
             self.opener, "POST", "/api/assistant/core/chat/stream", payload, raw=True)
         self.assertEqual(status, 200, body[:400])
-        self.assertIn("text/event-stream", headers.get("Content-Type", ""))
+        self.assertIn("text/event-stream", headers.get("content-type", ""))
         frames = parse_sse(body.decode("utf-8", "replace"))
         kinds = [event or (data.get("type") or "data") for event, data in frames]
         tokens = [data.get("delta") or data.get("text") for event, data in frames
@@ -177,7 +182,8 @@ class ProductBlackBoxTest(unittest.TestCase):
         if origin == "deterministic_extractive":
             self.assertTrue(done.get("answer") or done.get("reply"), done)
         else:
-            self.assertTrue(done.get("modelAttestationSha256"), done)
+            provenance = done.get("provenance") or {}
+            self.assertTrue(done.get("modelAttestationSha256") or provenance.get("modelAttestationSha256"), done)
         self.assertGreaterEqual(len([t for t in tokens if t]), 1,
                                 "the stream must emit partial frames before the done frame")
 
