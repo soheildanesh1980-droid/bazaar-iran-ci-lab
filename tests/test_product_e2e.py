@@ -30,7 +30,18 @@ DEMO_OTP_ENABLED = os.environ.get("BAZAAR_LAB_ALLOW_DEMO_OTP") == "1"
 DEMO_OTP = os.environ.get("BAZAAR_LAB_DEMO_OTP", "123456")
 TIMEOUT = float(os.environ.get("BAZAAR_LAB_TIMEOUT", "180"))
 
-WEB_HEADERS = {"X-Requested-With": "BazaarIranWeb", "Accept-Language": "fa-IR"}
+# Cloudflare's browser-integrity rule on the public preview answers
+# "error code: 1010" to the default Python-urllib user agent, exactly as it does
+# to any non-browser client. These probes stand in for a browser, so they send a
+# browser user agent; override with BAZAAR_LAB_USER_AGENT to probe another one.
+USER_AGENT = os.environ.get(
+    "BAZAAR_LAB_USER_AGENT",
+    "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) "
+    "Chrome/131.0.0.0 Mobile Safari/537.36",
+)
+
+WEB_HEADERS = {"X-Requested-With": "BazaarIranWeb", "Accept-Language": "fa-IR",
+               "User-Agent": USER_AGENT}
 
 
 def _phone() -> str:
@@ -48,6 +59,11 @@ def _login(opener, phone):
     return request(opener, "POST", "/api/auth/verify-otp", {"phone": phone, "otp": DEMO_OTP})
 
 
+def _lower(headers) -> dict:
+    """HTTP field names are case-insensitive; Cloudflare answers in lower case."""
+    return {name.lower(): value for name, value in headers}
+
+
 def _opener():
     jar = http.cookiejar.CookieJar()
     return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar), urllib.request.HTTPSHandler())
@@ -63,9 +79,9 @@ def request(opener, method, path, payload=None, headers=None, raw=False):
     req = urllib.request.Request(url, data=body, method=method, headers=merged)
     try:
         with opener.open(req, timeout=TIMEOUT) as response:
-            status, headers_out, text = response.status, dict(response.getheaders()), response.read()
+            status, headers_out, text = response.status, _lower(response.getheaders()), response.read()
     except urllib.error.HTTPError as error:
-        status, headers_out, text = error.code, dict(error.getheaders()), error.read()
+        status, headers_out, text = error.code, _lower(error.getheaders()), error.read()
     if raw:
         return status, headers_out, text
     try:
@@ -105,7 +121,7 @@ class ProductBlackBoxTest(unittest.TestCase):
         self.assertEqual(status, 200)
         text = body.decode("utf-8", "replace")
         self.assertIn("بازار ایران", text)
-        csp = headers.get("Content-Security-Policy", "")
+        csp = headers.get("content-security-policy", "")
         self.assertIn("connect-src", csp)
         self.assertIn("data:", csp, "client-side data uploads need data: in connect-src")
         self.assertNotIn("'unsafe-eval'", csp)
@@ -131,7 +147,7 @@ class ProductBlackBoxTest(unittest.TestCase):
         status, headers, body = request(
             self.opener, "POST", "/api/assistant/core/chat/stream", payload, raw=True)
         self.assertEqual(status, 200, body[:400])
-        self.assertIn("text/event-stream", headers.get("Content-Type", ""))
+        self.assertIn("text/event-stream", headers.get("content-type", ""))
         frames = parse_sse(body.decode("utf-8", "replace"))
         kinds = [event or (data.get("type") or "data") for event, data in frames]
         tokens = [data.get("delta") or data.get("text") for event, data in frames

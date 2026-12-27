@@ -101,3 +101,24 @@ Use this public lab only for explicitly owner-approved, non-confidential, standa
 
 ### Next step for Mission 324
 Recreate the relevant test patterns inside the private repository's authorized environment using its own code and non-public CI. Do not copy private source, internal prompts, private fixtures, or project memory into this public lab. Any future public test must be generic, synthetic, and independently reviewed before publication.
+
+## Independent run against the live preview (2026-12-27)
+
+- Target: `https://bazaar-iran-preview.pages.dev` (configured with
+  `BAZAAR_LAB_PRODUCT_BASE_URL`, demo OTP explicitly enabled).
+- Command: `python -m unittest tests.test_product_e2e -v`.
+- Result: **8 tests passed, 0 failures** in 14.0 s.
+- Covered: landing page CSP (`connect-src`, `data:`, no `'unsafe-eval'`,
+  `frame-ancestors 'none'`), `/api/health`, `/api/ready`, public listing feed,
+  demo OTP login, creating and publishing a listing with a photo, AI provider
+  status, streamed provenance (attestation + several distinct partial frames) and
+  listing answers that cite the published rows they used.
+- Two lab-side defects were found and fixed while doing this, both visible only
+  against a Cloudflare-fronted host: the probes sent Python's default user agent,
+  which Cloudflare's browser-integrity rule rejects with `error code: 1010`, and
+  they looked up HTTP fields with canonical capitalisation even though HTTP field
+  names are case-insensitive and Cloudflare answers in lower case. Neither change
+  relaxes an assertion; the CSP and citation checks now actually execute.
+- Isolation unchanged: no private repository was cloned, read, or accessed, and no
+  private code, history, memory or secrets were copied into this lab. This run
+  certifies only that the public deployment answered these probes at that moment.
