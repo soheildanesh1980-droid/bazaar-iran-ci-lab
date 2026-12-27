@@ -1,0 +1,13 @@
+✔ Node.js 24 is running (0.71806ms)
+✔ Node.js built-in modules and public contract are available (0.4725ms)
+✔ Node.js subprocess exits successfully (29.842568ms)
+✔ Node.js interoperates with the Python synthetic conversation engine (31.424909ms)
+✔ cross-runtime response includes streaming chunks and handles invalid API data (29.668388ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 155.073122

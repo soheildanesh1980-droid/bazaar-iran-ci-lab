@@ -1,0 +1,35 @@
+test_ai_chat_grounds_listing_answers_in_published_rows (tests.test_product_e2e.ProductBlackBoxTest.test_ai_chat_grounds_listing_answers_in_published_rows) ... ok
+test_ai_chat_streams_partial_frames_with_consistent_provenance (tests.test_product_e2e.ProductBlackBoxTest.test_ai_chat_streams_partial_frames_with_consistent_provenance) ... ok
+test_ai_status_publishes_the_configured_provider (tests.test_product_e2e.ProductBlackBoxTest.test_ai_status_publishes_the_configured_provider) ... ok
+test_demo_otp_login_reaches_the_account (tests.test_product_e2e.ProductBlackBoxTest.test_demo_otp_login_reaches_the_account) ... FAIL
+test_health_and_readiness_reports (tests.test_product_e2e.ProductBlackBoxTest.test_health_and_readiness_reports) ... ok
+test_landing_page_serves_the_product_with_a_strict_csp (tests.test_product_e2e.ProductBlackBoxTest.test_landing_page_serves_the_product_with_a_strict_csp) ... ok
+test_public_listing_feed_returns_real_rows (tests.test_product_e2e.ProductBlackBoxTest.test_public_listing_feed_returns_real_rows) ... ok
+test_signed_in_user_can_create_and_publish_a_listing_with_a_photo (tests.test_product_e2e.ProductBlackBoxTest.test_signed_in_user_can_create_and_publish_a_listing_with_a_photo) ... FAIL
+
+======================================================================
+FAIL: test_demo_otp_login_reaches_the_account (tests.test_product_e2e.ProductBlackBoxTest.test_demo_otp_login_reaches_the_account)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/repos/lab/tests/test_product_e2e.py", line 187, in test_demo_otp_login_reaches_the_account
+    status, _, verified = _login(self.opener, phone)
+                          ~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/repos/lab/tests/test_product_e2e.py", line 47, in _login
+    raise AssertionError(f"request-otp failed: {status} {requested}")
+AssertionError: request-otp failed: 503 {'error': 'سرویس ارسال پیامک روی سرور تنظیم نشده است؛ هیچ کدی ارسال نشد.', 'code': 'SMS_NOT_CONFIGURED'}
+
+======================================================================
+FAIL: test_signed_in_user_can_create_and_publish_a_listing_with_a_photo (tests.test_product_e2e.ProductBlackBoxTest.test_signed_in_user_can_create_and_publish_a_listing_with_a_photo)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/repos/lab/tests/test_product_e2e.py", line 196, in test_signed_in_user_can_create_and_publish_a_listing_with_a_photo
+    status, _, verified = _login(self.opener, phone)
+                          ~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/repos/lab/tests/test_product_e2e.py", line 47, in _login
+    raise AssertionError(f"request-otp failed: {status} {requested}")
+AssertionError: request-otp failed: 503 {'error': 'سرویس ارسال پیامک روی سرور تنظیم نشده است؛ هیچ کدی ارسال نشد.', 'code': 'SMS_NOT_CONFIGURED'}
+
+----------------------------------------------------------------------
+Ran 8 tests in 16.111s
+
+FAILED (failures=2)

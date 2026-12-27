@@ -1,0 +1,24 @@
+test_context_is_preserved_across_multiple_turns (test_integration.PersianMessageTests.test_context_is_preserved_across_multiple_turns) ... ok
+test_intent_detection_for_buy_rent_and_general (test_integration.PersianMessageTests.test_intent_detection_for_buy_rent_and_general) ... ok
+test_persian_digits_and_arabic_letters_are_normalized (test_integration.PersianMessageTests.test_persian_digits_and_arabic_letters_are_normalized) ... ok
+test_api_contract_accepts_valid_json_string (test_integration.SyntheticAPITests.test_api_contract_accepts_valid_json_string) ... ok
+test_api_contract_rejects_bad_json_and_invalid_shapes (test_integration.SyntheticAPITests.test_api_contract_rejects_bad_json_and_invalid_shapes) ... ok
+test_fake_api_applies_city_price_room_and_purpose_filters (test_integration.SyntheticAPITests.test_fake_api_applies_city_price_room_and_purpose_filters) ... ok
+test_process_request_returns_safe_error_for_invalid_api_payload (test_integration.SyntheticAPITests.test_process_request_returns_safe_error_for_invalid_api_payload) ... ok
+test_stream_chunks_reassemble_without_loss (test_integration.SyntheticAPITests.test_stream_chunks_reassemble_without_loss) ... ok
+test_ai_chat_grounds_listing_answers_in_published_rows (test_product_e2e.ProductBlackBoxTest.test_ai_chat_grounds_listing_answers_in_published_rows) ... skipped 'BAZAAR_LAB_PRODUCT_BASE_URL is not configured'
+test_ai_chat_streams_partial_frames_with_consistent_provenance (test_product_e2e.ProductBlackBoxTest.test_ai_chat_streams_partial_frames_with_consistent_provenance) ... skipped 'BAZAAR_LAB_PRODUCT_BASE_URL is not configured'
+test_ai_status_publishes_the_configured_provider (test_product_e2e.ProductBlackBoxTest.test_ai_status_publishes_the_configured_provider) ... skipped 'BAZAAR_LAB_PRODUCT_BASE_URL is not configured'
+test_demo_otp_login_reaches_the_account (test_product_e2e.ProductBlackBoxTest.test_demo_otp_login_reaches_the_account) ... skipped 'BAZAAR_LAB_PRODUCT_BASE_URL is not configured'
+test_health_and_readiness_reports (test_product_e2e.ProductBlackBoxTest.test_health_and_readiness_reports) ... skipped 'BAZAAR_LAB_PRODUCT_BASE_URL is not configured'
+test_landing_page_serves_the_product_with_a_strict_csp (test_product_e2e.ProductBlackBoxTest.test_landing_page_serves_the_product_with_a_strict_csp) ... skipped 'BAZAAR_LAB_PRODUCT_BASE_URL is not configured'
+test_public_listing_feed_returns_real_rows (test_product_e2e.ProductBlackBoxTest.test_public_listing_feed_returns_real_rows) ... skipped 'BAZAAR_LAB_PRODUCT_BASE_URL is not configured'
+test_signed_in_user_can_create_and_publish_a_listing_with_a_photo (test_product_e2e.ProductBlackBoxTest.test_signed_in_user_can_create_and_publish_a_listing_with_a_photo) ... skipped 'BAZAAR_LAB_PRODUCT_BASE_URL is not configured'
+test_python_313_is_running (test_smoke.PythonSmokeTests.test_python_313_is_running) ... ok
+test_python_subprocess_exits_successfully (test_smoke.PythonSmokeTests.test_python_subprocess_exits_successfully) ... ok
+test_standard_library_is_available (test_smoke.PythonSmokeTests.test_standard_library_is_available) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.021s
+
+OK (skipped=8)
