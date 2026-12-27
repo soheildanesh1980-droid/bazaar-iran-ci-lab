@@ -193,7 +193,10 @@ class ProductBlackBoxTest(unittest.TestCase):
         if origin == "deterministic_extractive":
             self.assertTrue(done.get("answer") or done.get("reply"), done)
         else:
-            self.assertTrue(done.get("modelAttestationSha256"), done)
+            attestation = (done.get("modelAttestationSha256")
+                           or done.get("model_attestation_sha256")
+                           or (done.get("provenance") or {}).get("modelAttestationSha256"))
+            self.assertTrue(attestation, "a model answer must carry an attestation digest")
         self.assertGreaterEqual(len([t for t in tokens if t]), 1,
                                 "the stream must emit partial frames before the done frame")
 

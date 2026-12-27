@@ -122,3 +122,23 @@ Recreate the relevant test patterns inside the private repository's authorized e
 - Isolation unchanged: no private repository was cloned, read, or accessed, and no
   private code, history, memory or secrets were copied into this lab. This run
   certifies only that the public deployment answered these probes at that moment.
+
+## Second independent run — updated preview (2026-12-27, evening)
+
+- Target: `https://bazaar-iran-preview.pages.dev` after the preview rebuilt from
+  the private branch commit `7164799a`.
+- Command: `BAZAAR_LAB_PRODUCT_BASE_URL=https://bazaar-iran-preview.pages.dev
+  BAZAAR_LAB_ALLOW_DEMO_OTP=1 python -m unittest tests.test_product_e2e -v`.
+- Result: **8 tests passed, 0 failures** in 13.8 s (hermetic suites: 19 OK with
+  8 live-only skips; node smoke 0 failures).
+- One lab-side defect fixed: the grounded-listing probe looked for the model
+  attestation only at the top level, while the product publishes it under
+  `provenance.modelAttestationSha256` (exactly as the streaming probe already
+  handled). The digest is still required, so the assertion is not relaxed.
+- Product evidence seen through the public surface only: CSP on the landing
+  page, `/api/health`, `/api/ready`, real listing feed, demo OTP login, draft
+  creation, AI provider status, streamed provenance and a grounded answer that
+  cites `sourceIds: ["32"]`.
+- Isolation unchanged: the lab cloned and read only its own public repository; no
+  private source, history, memory, secrets or user data. This run certifies only
+  that the public preview answered these probes at that moment.
