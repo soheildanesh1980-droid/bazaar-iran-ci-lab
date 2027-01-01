@@ -142,3 +142,24 @@ Recreate the relevant test patterns inside the private repository's authorized e
 - Isolation unchanged: the lab cloned and read only its own public repository; no
   private source, history, memory, secrets or user data. This run certifies only
   that the public preview answered these probes at that moment.
+
+## Expanded hermetic contract coverage (2027-01-01)
+
+- Added `tests/integration/deal_terms_engine.py`,
+  `tests/integration/moderation_engine.py` and
+  `tests/test_contracts_ext.py` — fully synthetic, standard-library-only
+  contract harnesses. They validate the *public* contracts (not private
+  product code, history, memory, secrets or user data):
+  - Deal terms: cash/installment/leasing/swap/partnership/presale/rent,
+    down-payment modes, cheque/promissory-note/surety/collateral guarantees,
+    Persian digit normalization, financial contradiction detection.
+  - Moderation lifecycle: draft -> pending -> approved -> published, unpublished
+    never in the feed, owner-only publish, no duplicate decisions,
+    reject -> resubmit -> publish.
+  - Grounding/streaming: grounded answers carry a source ID, expired listings
+    are never sources, first chunk precedes completion and chunk order is lossless,
+    provider status shape, and transient-failure retry recovery.
+- Local verification: `python -m unittest discover -s tests -q`
+  -> **34 tests OK (8 live-only skips)**. Node smoke unchanged.
+- Isolation unchanged: nothing from the private repository was copied; no keys,
+  no user data, no private branches.

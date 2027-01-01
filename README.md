@@ -37,3 +37,14 @@ node --test tests/node-smoke.test.js
 ```
 
 All listings in `tests/fixtures/` are synthetic. The examples do not use a real API, database, network service, private repository, or application credentials. The chunking example simulates incremental text chunks; it is not live LLM token streaming or HTTP/SSE streaming. A successful lab run does not certify private Bazaar Iran code or Mission 324.
+
+## Hermetic contract coverage
+
+Since 2027-01-01 the lab also runs synthetic *contract* harnesses (stdlib-only)
+for deal terms (cash/installment/leasing/swap/partnership/presale/rent, cheques,
+sureties, Persian digits, contradiction detection), the ad-moderation lifecycle
+(draft->pending->approved->published, unpublished never in the feed, owner-only
+publish, reject->resubmit), grounded answers with source IDs, expired-listing
+handling, streaming order, provider status and error recovery. These are pure
+synthetic checks of public contracts; they do not test or certify private
+Bazaar Iran code.
